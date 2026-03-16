@@ -3,6 +3,7 @@ package com.om.Online_Grocery.service;
 import com.om.Online_Grocery.entity.Customer;
 import com.om.Online_Grocery.entity.Item;
 import com.om.Online_Grocery.entity.Order;
+import com.om.Online_Grocery.exception.ResourceNotFoundException;
 import com.om.Online_Grocery.repository.CustomerRepo;
 import com.om.Online_Grocery.repository.ItemRepo;
 import com.om.Online_Grocery.repository.OrderRepo;
@@ -35,7 +36,7 @@ public class OrderService {
         List<Item> items = order.getItems()
                 .stream()
                 .map(i -> itemRepo.findById(i.getId())
-                        .orElseThrow(() -> new RuntimeException("Item not found")))
+                        .orElseThrow(() -> new ResourceNotFoundException("Item not found")))
                 .toList();
 
         order.setCustomer(customer);
@@ -47,7 +48,7 @@ public class OrderService {
 
     public Order getOrderById(String id) {
         return orderRepo.findById(id)
-                .orElseThrow(() -> new RuntimeException("Order not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Order not found"));
     }
 
 
@@ -71,6 +72,9 @@ public class OrderService {
 
 
     public void deleteOrder(String id) {
+        if(orderRepo.existsById(id))
         orderRepo.deleteById(id);
+        else
+            throw new ResourceNotFoundException("Order not found");
     }
 }

@@ -1,6 +1,7 @@
 package com.om.Online_Grocery.service;
 
 import com.om.Online_Grocery.entity.Customer;
+import com.om.Online_Grocery.exception.ResourceNotFoundException;
 import com.om.Online_Grocery.repository.CustomerRepo;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -22,7 +23,7 @@ public class CustomerService {
 
     public Customer getCustomerById(String id) {
         return customerRepo.findById(id)
-                .orElseThrow(() -> new RuntimeException("Customer not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
     }
 
     // Get All
@@ -34,7 +35,7 @@ public class CustomerService {
     public Customer updateCustomer(String id, Customer updatedCustomer) {
 
         Customer existingCustomer = customerRepo.findById(id)
-                .orElseThrow(() -> new RuntimeException("Customer not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Customer not found "+id));
 
         existingCustomer.setName(updatedCustomer.getName());
         existingCustomer.setEmail(updatedCustomer.getEmail());
@@ -46,6 +47,9 @@ public class CustomerService {
 
 
     public void deleteCustomer(String id) {
+        if(customerRepo.existsById(id))
         customerRepo.deleteById(id);
+        else
+            throw new ResourceNotFoundException("Customer Not Found with Id "+id);
     }
 }

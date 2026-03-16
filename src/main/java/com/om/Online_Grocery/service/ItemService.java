@@ -1,6 +1,7 @@
 package com.om.Online_Grocery.service;
 
 import com.om.Online_Grocery.entity.Item;
+import com.om.Online_Grocery.exception.ResourceNotFoundException;
 import com.om.Online_Grocery.repository.ItemRepo;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -22,7 +23,7 @@ public class ItemService {
 
     public Item getItemById(String id) {
         return itemRepo.findById(id)
-                .orElseThrow(() -> new RuntimeException("Item not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Item not found"));
     }
 
 
@@ -34,7 +35,7 @@ public class ItemService {
     public Item updateItem(String id, Item updatedItem) {
 
         Item item = itemRepo.findById(id)
-                .orElseThrow(() -> new RuntimeException("Item not found"));
+                .orElseThrow(() -> new ResourceNotFoundException("Item not found"));
 
         item.setName(updatedItem.getName());
         item.setCategory(updatedItem.getCategory());
@@ -46,6 +47,9 @@ public class ItemService {
 
 
     public void deleteItem(String id) {
+        if(itemRepo.existsById(id))
         itemRepo.deleteById(id);
+        else
+            throw new ResourceNotFoundException("Item not found");
     }
 }
